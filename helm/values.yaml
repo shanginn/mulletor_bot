@@ -14,6 +14,7 @@ deployment:
   replicas: 1
 
 env:
+  TELEGRAM_API_URL: "https://api.telegram.org"
   APP_NAME: mulletor_bot
   TELEGRAM_BOT_USERNAME: mulletor_bot
 

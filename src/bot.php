@@ -12,7 +12,10 @@ use Bot\MulletService;
 use Bot\PreCheckoutHandler;
 use Bot\StartCommandHandler;
 use Bot\SuccessfulPaymentHandler;
+use Phenogram\Bindings\Api;
+use Phenogram\Bindings\Serializer;
 use Phenogram\Framework\TelegramBot;
+use Phenogram\Framework\TelegramBotApiClient;
 
 Dotenv\Dotenv::createUnsafeImmutable(__DIR__ . '/..')->safeLoad();
 
@@ -21,8 +24,13 @@ Dotenv\Dotenv::createUnsafeImmutable(__DIR__ . '/..')->safeLoad();
     'falApiKey' => $falApiKey,
 ] = require __DIR__ . '/../config/config.php';
 
+$apiOrigin = rtrim(trim(getenv('TELEGRAM_API_URL') ?: 'https://api.telegram.org'), '/');
+if (!in_array($apiOrigin, ['https://api.telegram.org', 'https://api.phenogram.io'], true)) {
+    throw new \InvalidArgumentException('TELEGRAM_API_URL must be the official or Phenogram HTTPS origin');
+}
 $bot = new TelegramBot(
     $botToken,
+    api: new Api(client: new TelegramBotApiClient($botToken, $apiOrigin), serializer: new Serializer()),
 );
 
 // Initialize Fal client and MulletService
