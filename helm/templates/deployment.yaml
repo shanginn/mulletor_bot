@@ -7,6 +7,8 @@ metadata:
     service: bot
 spec:
   replicas: {{ .Values.deployment.replicas }}
+  strategy:
+    type: Recreate
   selector:
     matchLabels:
       {{- include "app.selectorLabels" . | nindent 6 }}
@@ -17,6 +19,10 @@ spec:
         {{- include "app.selectorLabels" . | nindent 8 }}
         service: bot
     spec:
+      # The FIN tunnel forwards TLS with the original Telegram hostname.
+      hostAliases:
+        - ip: "10.120.45.221"
+          hostnames: ["api.telegram.org"]
       {{- with .Values.imagePullSecrets }}
       imagePullSecrets:
         {{- toYaml . | nindent 8 }}
